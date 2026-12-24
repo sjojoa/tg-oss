@@ -80,7 +80,7 @@ const getRenderTags = ({ readOnly, editTagsLink, tags }) => {
 export default AddOrEditAnnotationDialog({
   formName: "AddOrEditPartDialog",
   dialogProps: {
-    width: 450
+    // width comes from the shared wrapper: the colour row needs the room
   },
   getProps: props => ({
     upsertAnnotation: props.upsertPart,

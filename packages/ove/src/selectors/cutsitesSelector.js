@@ -66,16 +66,33 @@ function cutsitesSelector(
         { single: "salmon", double: "lightblue", multi: "lightgrey" },
         cutsiteLabelColors
       );
+      // The label renderers read labelClassName; labelClassname (lowercase n)
+      // never reached the DOM, so these classes were dead. Alongside the
+      // cutter count, say whether the cut is blunt or sticky and whether the
+      // enzyme is Type IIS, so the map answers "what can I cut with?" on its
+      // own.
+      let cutterClass;
       if (numberOfCuts === 1) {
         cutsite.labelColor = mergedCutsiteColors.single;
-        cutsite.labelClassname = "singleCutter";
+        cutterClass = "singleCutter veCutUnique";
       } else if (numberOfCuts === 2) {
         cutsite.labelColor = mergedCutsiteColors.double;
-        cutsite.labelClassname = "doubleCutter";
+        cutterClass = "doubleCutter veCutTwice";
       } else {
         cutsite.labelColor = mergedCutsiteColors.multi;
-        cutsite.labelClassname = "multiCutter";
+        cutterClass = "multiCutter veCutMulti";
       }
+      cutsite.labelClassName = [
+        cutterClass,
+        cutsite.topSnipPosition === cutsite.bottomSnipPosition
+          ? "veCutBlunt"
+          : "veCutSticky",
+        cutsite.restrictionEnzyme && cutsite.restrictionEnzyme.isType2S
+          ? "veCutType2s"
+          : ""
+      ]
+        .filter(Boolean)
+        .join(" ");
     });
   });
   // create an array of the cutsites

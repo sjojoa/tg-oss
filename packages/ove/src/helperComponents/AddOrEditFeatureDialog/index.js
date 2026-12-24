@@ -48,7 +48,7 @@ export default AddOrEditAnnotationDialog({
   formName: "AddOrEditFeatureDialog",
   dialogProps: {
     // height: 500,
-    width: 400
+    // width comes from the shared wrapper: the colour row needs the room
   },
   getProps: props => ({
     upsertAnnotation: props.upsertFeature,

@@ -264,8 +264,10 @@ class AddOrEditAnnotationDialog extends React.Component {
             if (!updatedData.notes[key]) updatedData.notes[key] = [];
             updatedData.notes[key].push(value || "");
           });
-          if (annotationTypePlural === "features") {
-            updatedData.color = getFeatureToColorMap[updatedData.type];
+          if (annotationTypePlural === "features" && !updatedData.color) {
+            // getFeatureToColorMap is a function everywhere else; called as an
+            // object this wrote undefined and wiped the feature's own colour
+            updatedData.color = getFeatureToColorMap()[updatedData.type];
           }
           const hasJoinedLocations =
             updatedData.locations && updatedData.locations.length > 1;
@@ -374,6 +376,17 @@ class AddOrEditAnnotationDialog extends React.Component {
         {RenderTypes && (
           <RenderTypes readOnly={this.props.readOnly} type={type}></RenderTypes>
         )}
+        {/* ove-sjojoa: per-feature colour picker, rendered by the host app if
+            it provides one. The value goes into the redux-form "color" field,
+            so it is saved on the annotation and written out as /color= */}
+        {typeof window !== "undefined" && window.oveFeatureColorField
+          ? window.oveFeatureColorField(React, {
+              change,
+              initialValues,
+              readOnly: this.props.readOnly,
+              annotationTypePlural
+            })
+          : null}
         {renderTags || null}
 
         {/* {allowPrimerBasesToBeEdited && RenderBases ? null : !renderLocations || */}
@@ -490,7 +503,7 @@ export default ({ formName, getProps, dialogProps }) => {
   return compose(
     wrapDialog({
       isDraggable: true,
-      width: 400,
+      width: 580,
       ...dialogProps
     }),
     withEditorProps,

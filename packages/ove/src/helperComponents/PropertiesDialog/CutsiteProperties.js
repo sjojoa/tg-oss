@@ -18,6 +18,7 @@ const schema = {
   fields: [
     { path: "name", type: "string" },
     { path: "numberOfCuts", type: "number" },
+    { path: "cutKind", type: "string", displayName: "Type" },
     { path: "groups", type: "string" }
   ]
 };
@@ -78,11 +79,29 @@ const CutsiteProperties = props => {
           groups += " ";
         });
 
+        // what the map's bold / faded / dotted / arrow marks mean, in words
+        const enzyme = cutsiteGroup[0].restrictionEnzyme || {};
+        const overhang = Math.abs(
+          enzyme.topSnipOffset - enzyme.bottomSnipOffset
+        );
+        const cutKind = [
+          cutsiteGroup.length === 1 ? "unique" : `${cutsiteGroup.length}\u00d7`,
+          overhang
+            ? `${overhang} nt ${
+                enzyme.topSnipOffset < enzyme.bottomSnipOffset ? "5\u2032" : "3\u2032"
+              } overhang`
+            : "blunt",
+          enzyme.isType2S ? "Type IIS" : null
+        ]
+          .filter(Boolean)
+          .join(" \u00b7 ");
+
         return {
           cutsiteGroup,
           id: name,
           name,
           numberOfCuts: cutsiteGroup.length,
+          cutKind,
           enzyme: cutsiteGroup[0].restrictionEnzyme,
           groups
         };
