@@ -16,7 +16,11 @@ function searchLayersSelector(
   isProtein,
   proteinSequence,
   mismatchesAllowed,
-  tempSearchLayers = []
+  tempSearchLayers = [],
+  frameTranslations,
+  annotationVisibility,
+  features,
+  minimumOrfSize
 ) {
   const toReturn = [...tempSearchLayers];
   if (!searchString || !isOpen) {
@@ -82,7 +86,7 @@ function searchLayersSelector(
   }
 
   // Use regular findSequenceMatches for all other cases
-  const matches = findSequenceMatches(sequence, searchString, {
+  let matches = findSequenceMatches(sequence, searchString, {
     isCircular,
     isAmbiguous: ambiguousOrLiteral === "AMBIGUOUS",
     isProteinSearch: dnaOrAA !== "DNA",
@@ -90,6 +94,26 @@ function searchLayersSelector(
   }).sort(({ start }, { start: start2 }) => {
     return start - start2;
   });
+  // One peptide maps to many DNA sequences, so an amino-acid search hits in
+  // every reading frame, nearly all of which encode nothing in the construct.
+  // Keep the hits whose frame the user can actually see.
+  if (
+    dnaOrAA !== "DNA" &&
+    typeof window !== "undefined" &&
+    window.oveProteinSearch
+  ) {
+    matches = window.oveProteinSearch.inScope(matches, {
+      sequence,
+      circular: isCircular,
+      frames: window.oveProteinSearch.framesShown(frameTranslations),
+      features,
+      orfsShown: !!(
+        (annotationVisibility || {}).orfs ||
+        (annotationVisibility || {}).orfTranslations
+      ),
+      minimumOrfSize
+    });
+  }
   return [
     ...toReturn,
     ...matches.map(match => ({
@@ -114,5 +138,9 @@ export default createSelector(
   state => state.sequenceData.proteinSequence,
   state => state.findTool && state.findTool.mismatchesAllowed,
   state => state.temporaryAnnotations?.searchLayers,
+  state => state.frameTranslations,
+  state => state.annotationVisibility,
+  state => state.sequenceData.features,
+  state => state.minimumOrfSize,
   searchLayersSelector
 );

@@ -13,9 +13,9 @@ import { omit } from "lodash-es";
 const alignmentAnnotationSettings = {
   axis: true,
   axisNumbers: true,
-  chromatogram: false,
+  chromatogram: true,
   dnaColors: false,
-  features: false,
+  features: true,
   parts: false,
   reverseSequence: false,
   sequence: true,
@@ -32,12 +32,12 @@ const defaultVisibilities = {
   alignmentAnnotationVisibility: alignmentAnnotationSettings,
   pairwise_alignmentAnnotationVisibility: alignmentAnnotationSettings,
   alignmentAnnotationLabelVisibility: {
-    features: false,
+    features: true,
     parts: false,
     cutsites: false
   },
   pairwise_alignmentAnnotationLabelVisibility: {
-    features: false,
+    features: true,
     parts: false,
     cutsites: false
   }

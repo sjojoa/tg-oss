@@ -246,6 +246,10 @@ export const AlignmentView = props => {
     };
   }, [getAllAlignmentsFastaText]);
 
+  // The alignment add-ons (mismatch navigator, read-track controls) were
+  // written against this component when it was a class. Give them one stable
+  // object with the same shape, refreshed on every render.
+  const addonView = useRef({});
   const scrollAlignmentToPercent = scrollPercentage => {
     const scrollPercentageToUse = Math.min(Math.max(scrollPercentage, 0), 1);
     easyStore.current.percentScrolled = scrollPercentageToUse;
@@ -440,6 +444,24 @@ export const AlignmentView = props => {
     },
     [caretPositionUpdate, getSequenceLength, selectionLayerUpdate]
   );
+
+  // keep the add-on shim pointing at this render's values
+  addonView.current.props = {
+    alignmentTracks,
+    isInPairwiseOverviewView,
+    selectionLayer,
+    caretPosition
+  };
+  addonView.current.easyStore = easyStore.current;
+  addonView.current.state = { nameDivWidth };
+  addonView.current.updateSelectionOrCaret = updateSelectionOrCaret;
+  addonView.current.scrollAlignmentToPercent = scrollAlignmentToPercent;
+  addonView.current.getCharWidthInLinearView = () => charWidthInLinearView;
+  Object.defineProperty(addonView.current, "alignmentHolder", {
+    configurable: true,
+    get: () => alignmentHolder.current
+  });
+
 
   const getNearestCursorPositionToMouseEvent = useCallback(
     (_, event, callback) => {
@@ -889,6 +911,9 @@ export const AlignmentView = props => {
                   minimal
                 />
               )}
+              {typeof window !== "undefined" &&
+                window.oveReadTracks &&
+                window.oveReadTracks.controls(React, i, name, i === 0)}
               {name}
             </div>
             <div style={{ fontSize: 10, marginTop: 2, marginBottom: 2 }}>
@@ -939,7 +964,12 @@ export const AlignmentView = props => {
                   )}
                 </>
               ) : (
-                <span>{sequenceData.sequence.length} bps</span>
+                <span>
+                  {sequenceData.sequence.length} bps
+                  {typeof window !== "undefined" &&
+                    window.oveReadTracks &&
+                    window.oveReadTracks.matchSummary(React, i, alignmentTracks)}
+                </span>
               )}
             </div>
           </div>
@@ -1654,6 +1684,12 @@ export const AlignmentView = props => {
                       />
                     </Tooltip>
                   )}
+                  {typeof window !== "undefined" &&
+                    window.oveRenderMismatchNav &&
+                    window.oveRenderMismatchNav(React, addonView.current)}
+                  {typeof window !== "undefined" &&
+                    window.oveReadTracks &&
+                    window.oveReadTracks.topBar(React)}
 
                   <div style={{ display: "flex" }}>
                     <EditableText

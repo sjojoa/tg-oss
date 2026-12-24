@@ -976,6 +976,9 @@ const getSearchLayersAndMatch = createSelector(
     ) {
       searchLayers = [searchLayers[findTool.matchNumber]];
     }
+    if (typeof window !== "undefined" && window.oveFindSelection) {
+      window.oveFindSelection.onMatch(matchedSearchLayer, findTool);
+    }
     return {
       matchesTotal,
       searchLayers,

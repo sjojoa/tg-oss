@@ -76,17 +76,19 @@ function translationsSelector(
       : {}),
     ...(showCdsFeatureTranslations &&
       showFeatures &&
-      reduce(
-        cdsFeatures,
-        (acc, cdsFeature) => {
-          acc[cdsFeature.id] = {
-            ...cdsFeature,
-            translationType: "CDS Feature"
-          };
-          return acc;
-        },
-        {}
-      )),
+      (typeof window !== "undefined" && window.oveCdsTranslations
+        ? window.oveCdsTranslations(cdsFeatures, sequence, isCircular)
+        : reduce(
+            cdsFeatures,
+            (acc, cdsFeature) => {
+              acc[cdsFeature.id] = {
+                ...cdsFeature,
+                translationType: "CDS Feature"
+              };
+              return acc;
+            },
+            {}
+          ))),
     ...reduce(
       frameTranslations,
       (acc, isActive, frameName) => {

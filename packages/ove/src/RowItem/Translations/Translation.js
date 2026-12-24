@@ -129,6 +129,11 @@ class Translation extends React.Component {
         } else {
           color = aminoAcid.color;
         }
+        const readThroughColor =
+          typeof window !== "undefined" &&
+          window.oveReadThroughColor &&
+          window.oveReadThroughColor(annotation, aminoAcidSliver.sequenceIndex);
+        if (readThroughColor) color = readThroughColor;
         prevAaSliver = aminoAcidSliver;
         nextAaSliver = aminoAcidsForSubrange[index + 2];
 

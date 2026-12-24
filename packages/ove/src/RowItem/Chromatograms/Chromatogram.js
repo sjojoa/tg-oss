@@ -190,7 +190,7 @@ export default function Chromatogram(props) {
           </div>
         )} */}
 
-        <canvas style={{ marginLeft }} ref={canvasRef} height="100" />
+        <canvas style={{ marginLeft }} ref={canvasRef} height="62" />
       </div>
     </div>
   );
@@ -218,13 +218,25 @@ function drawTrace({
   const ctx = peakCanvas.getContext("2d");
 
   const bottomBuffer = 0;
-  const maxHeight = peakCanvas.height;
+  // the canvas is sized in device pixels below, so read the CSS height
+  const maxHeight = parseFloat(peakCanvas.style.height) || peakCanvas.height;
 
   const seqLengthWithGaps =
     endBp - startBp + 1 + getGaps(endBp).gapsBefore - gapsBeforeRow;
   const maxWidth = seqLengthWithGaps * charWidth;
 
-  peakCanvas.width = maxWidth;
+  // paint at the device's own resolution so traces are not soft on a retina
+  // screen, backing off only as far as the 65,535px canvas cap forces: an
+  // oversized canvas draws nothing at all
+  const pxRatio = Math.min(
+    window.devicePixelRatio || 1,
+    65535 / Math.max(maxWidth, 1)
+  );
+  peakCanvas.width = Math.round(maxWidth * pxRatio);
+  peakCanvas.height = Math.round(maxHeight * pxRatio);
+  peakCanvas.style.width = maxWidth + "px";
+  peakCanvas.style.height = maxHeight + "px";
+  ctx.setTransform(pxRatio, 0, 0, pxRatio, 0, 0);
 
   const scaledHeight = maxHeight - bottomBuffer;
 

@@ -282,6 +282,13 @@ class AlignmentTool extends React.Component {
               fields.push(newSeq);
             }}
           />
+          {typeof window !== "undefined" &&
+            window.oveAlignOpenTabs &&
+            window.oveAlignOpenTabs.picker(
+              React,
+              seq => fields.push(seq),
+              sequencesToAlign
+            )}
           <h6 style={{ marginTop: 15 }}>Sequences To Align: </h6>
           {!fields.getAll() && <div>No sequences added yet.</div>}
           <div
