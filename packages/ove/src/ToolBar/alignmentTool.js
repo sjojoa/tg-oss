@@ -187,22 +187,36 @@ class AlignmentTool extends React.Component {
       };
     });
 
+    // The hosted aligner this used to post to is long gone, so an alignment
+    // just span forever on "loading". A host app can run the alignment itself
+    // by providing window.oveHandleAlignment; the request shape is unchanged.
+    const runAlignment =
+      (typeof window !== "undefined" && window.oveHandleAlignment) || null;
     const {
       alignedSequences: _alignedSequences,
       pairwiseAlignments,
       alignmentsToRefSeq
-    } = await (
-      await fetch({
-        url: replaceProtocol("http://j5server.teselagen.com/alignment/run"),
-        method: "post",
-        body: JSON.stringify({
-          //only send over the bear necessities :)
-          sequencesToAlign: seqInfoToSend,
+    } = runAlignment
+      ? await runAlignment({
+          // the whole sequences, not the trimmed-down payload the remote
+          // server got: a local aligner needs to know at least whether the
+          // template is circular
+          sequencesToAlign: seqsToAlign,
           isPairwiseAlignment,
           isAlignToRefSeq
         })
-      })
-    ).json();
+      : await (
+          await fetch({
+            url: replaceProtocol("http://j5server.teselagen.com/alignment/run"),
+            method: "post",
+            body: JSON.stringify({
+              //only send over the bear necessities :)
+              sequencesToAlign: seqInfoToSend,
+              isPairwiseAlignment,
+              isAlignToRefSeq
+            })
+          })
+        ).json();
 
     // alignmentsToRefSeq set to alignedSequences for now
     let alignedSequences = _alignedSequences;
