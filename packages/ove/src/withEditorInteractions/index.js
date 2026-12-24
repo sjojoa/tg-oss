@@ -175,6 +175,15 @@ function VectorInteractionHOC(Component /* options */) {
       });
 
       this.combokeys.bind(["backspace", "del"], event => {
+        // an annotation selected by clicking is deleted as an annotation,
+        // not as the bases underneath it
+        if (
+          typeof window !== "undefined" &&
+          window.oveDeleteAnnotation &&
+          window.oveDeleteAnnotation.handle(this.props, event)
+        ) {
+          return;
+        }
         // Handle shortcut
         this.handleDnaDelete(event);
       });

@@ -460,11 +460,36 @@ export default compose(
                     start: 0,
                     end: sequenceData.isProtein ? 2 : 0
                   };
+          // annotating an ORF is the commonest reason to draw a feature, and
+          // the dialog opened on misc_feature every time. The host app can
+          // decide a better type from the bases themselves.
+          const typeFromRange =
+            key === "Feature" &&
+            typeof window !== "undefined" &&
+            window.oveOrfFeatureType
+              ? window.oveOrfFeatureType.typeFor({
+                  sequence: sequenceData.sequence,
+                  start: rangeToUse.start,
+                  end: rangeToUse.end,
+                  forward: !(selectionLayer.forward === false),
+                  circular: sequenceData.circular,
+                  features: sequenceData.features,
+                  orfsShown: !!(
+                    (props.annotationVisibility || {}).orfs ||
+                    (props.annotationVisibility || {}).orfTranslations
+                  ),
+                  minimumOrfSize: props.minimumOrfSize,
+                  frames: Object.keys(props.frameTranslations || {})
+                    .filter(f => props.frameTranslations[f])
+                    .map(Number)
+                })
+              : null;
           showAddOrEditAnnotationDialog({
             type: key.toLowerCase(),
             annotation: {
               ...rangeToUse,
-              forward: !(selectionLayer.forward === false)
+              forward: !(selectionLayer.forward === false),
+              ...(typeFromRange ? { type: typeFromRange } : {})
             }
           });
         }

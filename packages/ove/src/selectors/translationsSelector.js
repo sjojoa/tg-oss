@@ -57,6 +57,17 @@ function translationsSelector(
       ? reduce(
           orfs,
           (acc, orf) => {
+            // an ORF whose translation is the same span and strand as a CDS
+            // feature's would draw a second, identical row over the first
+            if (
+              showCdsFeatureTranslations &&
+              showFeatures &&
+              typeof window !== "undefined" &&
+              window.oveOrfDuplicatesCds &&
+              window.oveOrfDuplicatesCds(orf, cdsFeatures, sequence, isCircular)
+            ) {
+              return acc;
+            }
             acc[orf.id] = { ...orf, translationType: "ORF" };
             return acc;
           },

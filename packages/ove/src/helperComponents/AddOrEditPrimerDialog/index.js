@@ -67,6 +67,19 @@ const CustomContentEditable = generateField(function CustomContentEditable({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bases]);
 
+  useEffect(() => {
+    const el = inputRef.current;
+    // only while this field is the one being typed in: otherwise clicking a
+    // binding site in the list below would pull the caret back up here
+    if (
+      el &&
+      (el === document.activeElement || el.contains(document.activeElement))
+    ) {
+      CaretPositioning.restoreSelection(el, caretPosition);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [start, end, forward]);
+
   const basesToUse = bases || "";
   const { allBasesWithMetaData } = getStructuredBases({
     annotationRange: { start: start - 1, end: end - 1 },

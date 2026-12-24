@@ -72,8 +72,10 @@ export default function createVectorEditor(
     unmountComponentAtNode(node);
     node.remove();
   };
-  editor.updateEditor = values => {
-    updateEditor(store, editorName, values);
+  // extraMeta is merged into the action's meta, so a caller can pass
+  // { disregardUndo: false } to make its change undoable
+  editor.updateEditor = (values, extraMeta) => {
+    updateEditor(store, editorName, values, extraMeta);
   };
   editor.addAlignment = values => {
     addAlignment(store, values);

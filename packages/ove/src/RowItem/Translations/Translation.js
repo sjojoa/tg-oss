@@ -144,7 +144,13 @@ class Translation extends React.Component {
             isTruncatedStart={isTruncatedStart}
             onClick={function (event) {
               onClick({
-                annotation: aminoAcidSliver.codonRange,
+                // codonRange carries no strand, so a click on a reverse
+                // translation used to select the codon as forward
+                annotation: {
+                  start: aminoAcidSliver.codonRange.start,
+                  end: aminoAcidSliver.codonRange.end,
+                  forward: !(annotation && annotation.forward === false)
+                },
                 codonRange: aminoAcidSliver.codonRange,
                 event,
                 gapsInside,

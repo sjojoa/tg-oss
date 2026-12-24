@@ -530,11 +530,24 @@ export function updateSelectionOrCaret({
             ? selectionLayerUpdate(range1)
             : selectionLayerUpdate(range2);
         } else {
-          selectionLayerUpdate({
+          // extending backwards past the start used to wrap the long way
+          // round the plasmid; take whichever way round is shorter
+          const forwardRange = {
             forward: newRange.forward,
             start: selectionLayer.start,
             end: newRange.end
-          });
+          };
+          const backwardRange = {
+            forward: newRange.forward,
+            start: newRange.start,
+            end: selectionLayer.end
+          };
+          selectionLayerUpdate(
+            getRangeLength(backwardRange, sequenceLength) <
+              getRangeLength(forwardRange, sequenceLength)
+              ? backwardRange
+              : forwardRange
+          );
         }
       }
     } else {

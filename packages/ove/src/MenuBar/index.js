@@ -34,7 +34,11 @@ class OveMenuBar extends React.Component {
         `It's likely you're passing a new "menuFilter" function every time. This will cause unecessary re-renders. Try not to recreate a new function each time!`
       );
     return menuFilter(menuDef);
-  });
+  }, () =>
+    // the File menu's contents change (saved-version history), so the memo
+    // needs a cache key the host app can bump
+    (typeof window !== "undefined" && window.oveMenuVersion) || 0
+  );
   oveMenuToastrSuccess = (message, { loading } = {}) => {
     this.setState({ successMessage: message, successMessageLoading: loading });
     if (this.clearId) {

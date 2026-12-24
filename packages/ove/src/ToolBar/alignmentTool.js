@@ -314,6 +314,11 @@ class AlignmentTool extends React.Component {
                       ({addedSeq.sequence.length} bps)
                     </span>
                   </div>
+                  {addedSeq.fromOpenTab && (
+                    <div className={classNames(Classes.TAG, Classes.ROUND)}>
+                      open tab
+                    </div>
+                  )}
                   {index === templateSeqIndex && (
                     <div
                       className={classNames(
