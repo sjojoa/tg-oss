@@ -13,19 +13,7 @@ import {
   getSequenceDataBetweenRange
 } from "@teselagen/sequence-utils";
 import { oveCommandFactory } from "../utils/commandUtils";
-import {
-  upperFirst,
-  map,
-  forEach,
-  startCase,
-  get,
-  filter,
-  camelCase,
-  reduce,
-  some,
-  sortBy,
-  noop
-} from "lodash-es";
+import { upperFirst, map, forEach, startCase, get, filter, camelCase, reduce, sortBy, noop } from "lodash-es";
 import showFileDialog from "../utils/showFileDialog";
 import { defaultCopyOptions } from "../redux/copyOptions";
 import { divideBy3 } from "../utils/proteinUtils";
@@ -323,36 +311,11 @@ const fileCommandDefs = {
     };
     return acc;
   }, {}),
-  autoAnnotateHolder: {
-    isHidden: props =>
-      !some(partsPrimersFeatures, type => props[`autoAnnotate${type}`])
-  },
   onConfigureFeatureTypesClick: {
     name: "Configure Feature Types",
     handler: p => p.onConfigureFeatureTypesClick(),
     isHidden: props => !props.onConfigureFeatureTypesClick
-  },
-  ...partsPrimersFeatures.reduce((acc, type) => {
-    const handlerName = `autoAnnotate${type}`;
-    acc[handlerName] = {
-      name: `Auto Annotate ${type}`,
-      isDisabled: props => props.readOnly,
-      isHidden: props => !props[handlerName],
-      handler: async props => {
-        if (props[handlerName]) {
-          const lowerType = type.toLowerCase();
-          const toAdd = await props[handlerName](props);
-          props.updateSequenceData({
-            ...props.sequenceData,
-            [lowerType]: { ...props.sequenceData[lowerType], ...toAdd }
-          });
-        } else {
-          console.warn(`we shouldn't be here..`);
-        }
-      }
-    };
-    return acc;
-  }, {})
+  }
 };
 //copy options
 const toggleCopyOptionCommandDefs = {};
