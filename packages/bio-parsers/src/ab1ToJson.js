@@ -62,8 +62,15 @@ function abConverter(inputArrayBuffer) {
     do {
       const currTagName = this.getTagName(curElem);
       const tagNum = inputArrayBuffer.getInt32(curElem + 4);
+      // some machines write the peak locations under tag 1 only; take that
+      // when the preferred tag number is absent
+      const tagNumMatches =
+        tagNum === inTag.tagNum ||
+        (inTag.alsoTagNum !== undefined &&
+          tagNum === inTag.alsoTagNum &&
+          output === undefined);
       // eslint-disable-next-line eqeqeq
-      if (currTagName == inTag.tagName && tagNum === inTag.tagNum) {
+      if (currTagName == inTag.tagName && tagNumMatches) {
         const numEntries = inputArrayBuffer.getInt32(curElem + 16);
         const entryOffset = inputArrayBuffer.getInt32(curElem + 20);
         output = this[inTag.typeToReturn](entryOffset, numEntries);
@@ -111,7 +118,12 @@ const tagDict = {
   baseCalls1: { tagName: "PBAS", tagNum: 1, typeToReturn: "getChar" },
   baseCalls2: { tagName: "PBAS", tagNum: 2, typeToReturn: "getChar" },
   qualNums: { tagName: "PCON", tagNum: 2, typeToReturn: "getNumber" },
-  peakLocations: { tagName: "PLOC", tagNum: 2, typeToReturn: "getShort" },
+  peakLocations: {
+    tagName: "PLOC",
+    tagNum: 2,
+    alsoTagNum: 1,
+    typeToReturn: "getShort"
+  },
   peakLocationsUser: { tagName: "PLOC", tagNum: 1, typeToReturn: "getShort" },
   peakDev: { tagName: "P1RL", tagNum: 1, typeToReturn: "getShort" },
   peakOneAmp: { tagName: "P1AM", tagNum: 1, typeToReturn: "getShort" },

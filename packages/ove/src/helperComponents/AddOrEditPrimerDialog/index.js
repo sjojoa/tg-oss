@@ -24,7 +24,6 @@ import CaretPositioning, {
 } from "./EditCaretPosition";
 import { Menu, MenuItem } from "@blueprintjs/core";
 
-import MeltingTemp from "../../StatusBar/MeltingTemp";
 import { getStructuredBases } from "../../RowItem/StackedAnnotations/getStructuredBases";
 
 const CustomContentEditable = generateField(function CustomContentEditable({
@@ -180,7 +179,9 @@ const RenderBases = props => {
     start,
     end
   });
-  if (!bases) {
+  // with no selection, start and end are the same caret position: taking the
+  // "range" there yields a single base, which is not a primer
+  if (!bases && start !== end) {
     let bps = getSequenceWithinRange(
       normalizedSelection,
       sequenceData.sequence
@@ -308,10 +309,8 @@ const RenderBases = props => {
             ></RadioGroupField>
           </AdvancedOptions>
 
-          <MeltingTemp
-            InnerWrapper={TextInnerWrapper}
-            sequence={bases}
-          ></MeltingTemp>
+          {/* the hybridisation view above already reports a Tm; two of them,
+              computed differently, is worse than one */}
           <TextInnerWrapper>
             GC content: {bases && calculatePercentGC(bases).toFixed(1)}%
           </TextInnerWrapper>

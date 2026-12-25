@@ -123,12 +123,15 @@ const ShowSelectionItem = compose(
           Select Inverse
         </Button>
       </StatusBarItem>
-      {showMeltingTemp && (
-        <MeltingTemp
-          WrapperToUse={StatusBarItem}
-          sequence={sequence}
-        ></MeltingTemp>
-      )}
+      {showMeltingTemp &&
+        (typeof window !== "undefined" && window.oveSelectionStats
+          ? window.oveSelectionStats.statusItem(React, StatusBarItem, sequence)
+          : (
+              <MeltingTemp
+                WrapperToUse={StatusBarItem}
+                sequence={sequence}
+              ></MeltingTemp>
+            ))}
     </React.Fragment>
   );
 });

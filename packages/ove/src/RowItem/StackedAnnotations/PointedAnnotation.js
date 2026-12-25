@@ -187,7 +187,8 @@ function PointedAnnotation(props) {
       charWN = width;
     }
   }
-  charWN = arrowPointiness * charWN;
+  // a pointy short annotation drew an arrowhead longer than itself
+  charWN = Math.min(arrowPointiness * charWN, width);
 
   const widthMinusOne = width - charWN;
   let path;

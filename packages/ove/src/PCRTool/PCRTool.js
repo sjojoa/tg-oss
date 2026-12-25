@@ -16,14 +16,24 @@ import { getRangeLength, getSequenceWithinRange } from "@teselagen/range-utils";
 
 function PCRTool(props) {
   const {
-    sequenceData,
+    sequenceData: _sequenceData,
     dimensions: { width, height },
     forwardPrimer,
     reversePrimer,
     primerClicked
   } = props;
-  const origSeqLen = sequenceData.sequence.length;
-  forEach(sequenceData.primers, p => (p.originalId = p.id));
+  const origSeqLen = _sequenceData.sequence.length;
+  forEach(_sequenceData.primers, p => (p.originalId = p.id));
+  // a primer pasted into the tool is not an annotation on the sequence, so
+  // offer it alongside the ones that are
+  const pasted =
+    typeof window !== "undefined" &&
+    window.ovePastedPrimers &&
+    window.ovePastedPrimers.virtual();
+  const sequenceData =
+    pasted && Object.keys(pasted).length
+      ? { ..._sequenceData, primers: { ..._sequenceData.primers, ...pasted } }
+      : _sequenceData;
   const fPrimer = sequenceData.primers[forwardPrimer];
   const rPrimer = sequenceData.primers[reversePrimer];
   let seqBetween;
@@ -119,7 +129,7 @@ function PCRTool(props) {
       style={{ padding: 10, overflowY: "auto", height }}
     >
       <ReactSelectField
-        noResultsText="Create a new primer in the forward direction to use it in this tool"
+        noResultsText="No forward primer annotations on this sequence \u2014 paste bases above instead"
         inlineLabel
         tooltipError
         options={forwardPrimers}
@@ -131,7 +141,7 @@ function PCRTool(props) {
         label="Forward Primer:"
       />
       <ReactSelectField
-        noResultsText="Create a new primer in the reverse direction to use it in this tool"
+        noResultsText="No reverse primer annotations on this sequence \u2014 paste bases above instead"
         inlineLabel
         tooltipError
         options={reversePrimers}

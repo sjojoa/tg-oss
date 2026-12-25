@@ -39,7 +39,17 @@ export function getSelectionMessage({
       _selectionLayer.end + 1,
       isProtein
     )}${
-      showGCContent && !isProtein ? ` (${GCContent(GCDecimalDigits)}% GC)` : ""
+      typeof window !== "undefined" && window.oveSelectionStats
+        ? window.oveSelectionStats.suffix({
+            selectionLayer: _selectionLayer,
+            sequenceData,
+            showGCContent,
+            GCDecimalDigits,
+            isProtein
+          })
+        : showGCContent && !isProtein
+          ? ` (${GCContent(GCDecimalDigits)}% GC)`
+          : ""
     }`;
   } else if (caretPosition > -1) {
     const insertBetween = getInsertBetweenVals(

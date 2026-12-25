@@ -75,8 +75,9 @@ class AlignmentToolDropdown extends React.Component {
         <br></br>
         <br></br>
         <Callout intent="warning">
-          Note: This tool requires an alignment server to be hooked up for it to
-          work properly. It will NOT work in the OVE demo page.
+          Alignments run locally on this computer (no server needed). Tip: add
+          .ab1 files, tick "Align Sequencing Reads to Reference Sequence" and
+          optionally "Auto-Trim".
         </Callout>
         <div className="vespacer" />
         {hasSavedAlignments && (
@@ -235,7 +236,11 @@ class AlignmentTool extends React.Component {
             return {
               sequenceData: seqsToAlign[innerIndex > 0 ? topIndex + 1 : 0],
               alignmentData,
-              chromatogramData: seqsToAlign[innerIndex].chromatogramData
+              // the trace must come from the read this row is showing, not
+              // from the nth entry of the whole list
+              chromatogramData:
+                seqsToAlign[innerIndex > 0 ? topIndex + 1 : 0]
+                  .chromatogramData
             };
           });
         }),

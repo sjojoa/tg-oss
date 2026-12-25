@@ -214,10 +214,15 @@ export const AlignmentView = props => {
 
   useEffect(() => {
     const handleAlignmentCopy = event => {
+      // without a selection this swallowed every cmd+C in the window and
+      // wrote a FASTA of the whole alignment to the clipboard
+      const alignSel = selectionLayer || {};
       if (
         event.key === "c" &&
         !event.shiftKey &&
-        (event.metaKey === true || event.ctrlKey === true)
+        (event.metaKey === true || event.ctrlKey === true) &&
+        alignSel.start >= 0 &&
+        alignSel.end >= 0
       ) {
         if (!document.activeElement?.classList.contains("alignmentView")) {
           return; //stop early if we're not focused on the alignment view
@@ -244,7 +249,7 @@ export const AlignmentView = props => {
     return () => {
       document.removeEventListener("keydown", handleAlignmentCopy);
     };
-  }, [getAllAlignmentsFastaText]);
+  }, [getAllAlignmentsFastaText, selectionLayer]);
 
   // The alignment add-ons (mismatch navigator, read-track controls) were
   // written against this component when it was a class. Give them one stable
@@ -859,7 +864,9 @@ export const AlignmentView = props => {
             }}
           >
             <div
-              className="alignmentTrackNameDiv"
+              className={`alignmentTrackNameDiv ${
+                i === 0 ? "ove-track-template" : `ove-track-read ove-track-read-${i}`
+              }`}
               style={{
                 background: "#3FA6DA",
                 display: "inline-block",

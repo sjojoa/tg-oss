@@ -461,6 +461,9 @@ class AddOrEditAnnotationDialog extends React.Component {
         ) : null}
         {getAdditionalEditAnnotationComps &&
           getAdditionalEditAnnotationComps(this.props)}
+        {typeof window !== "undefined" && window.ovePrimerDialog
+          ? window.ovePrimerDialog.render(React, this.props)
+          : null}
         <Notes readOnly={this.props.readOnly} notes={this.notes}></Notes>
 
         <AdvancedOptions isOpenByDefault={advancedDefaultOpen}>

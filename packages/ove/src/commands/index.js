@@ -908,7 +908,7 @@ const editCommandDefs = {
       !props.annotationsToSupport.features,
     isDisabled: props =>
       (props.readOnly && readOnlyDisabledTooltip) || props.sequenceLength === 0,
-    hotkey: "mod+k",
+    hotkey: "mod+t",
     hotkeyProps: { preventDefault: true }
   },
   useGtgAndCtgAsStartCodons: {
@@ -963,6 +963,8 @@ const editCommandDefs = {
     hotkeyProps: { preventDefault: true }
   },
   newPrimer: {
+    hotkey: "mod+r",
+    hotkeyProps: { preventDefault: true },
     handler: props => props.handleNewPrimer(),
     isHidden: props =>
       props.readOnly ||

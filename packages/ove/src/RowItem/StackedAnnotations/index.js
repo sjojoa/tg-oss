@@ -146,7 +146,7 @@ function StackedAnnotations(props) {
             annotation,
             annotation.forward
           )}
-          {...(annotation.bases && { pointiness: 3, arrowPointiness: 0.2 })}
+          {...(annotation.bases && { pointiness: 3, arrowPointiness: 1.6 })}
           height={
             annotationRange.containsLocations && !disregardLocations
               ? anotationHeightNoSpace / 8
