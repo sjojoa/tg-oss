@@ -376,18 +376,6 @@ class AddOrEditAnnotationDialog extends React.Component {
         {RenderTypes && (
           <RenderTypes readOnly={this.props.readOnly} type={type}></RenderTypes>
         )}
-        {/* ove-sjojoa: per-feature colour picker, rendered by the host app if
-            it provides one. The value goes into the redux-form "color" field,
-            so it is saved on the annotation and written out as /color= */}
-        {typeof window !== "undefined" && window.oveFeatureColorField
-          ? window.oveFeatureColorField(React, {
-              change,
-              initialValues,
-              readOnly: this.props.readOnly,
-              annotationTypePlural
-            })
-          : null}
-        {renderTags || null}
 
         {/* {allowPrimerBasesToBeEdited && RenderBases ? null : !renderLocations || */}
         {!renderLocations || !locations || locations.length < 2 ? (
@@ -464,7 +452,28 @@ class AddOrEditAnnotationDialog extends React.Component {
         {typeof window !== "undefined" && window.ovePrimerDialog
           ? window.ovePrimerDialog.render(React, this.props)
           : null}
-        <Notes readOnly={this.props.readOnly} notes={this.notes}></Notes>
+        {/* ove-sjojoa: how it looks and what is written on it, gathered into
+            one collapsed group so the dialog opens on what the annotation IS
+            — name, strand, position, bases — rather than its decoration.
+            The group remembers whether it was left open. */}
+        <AdvancedOptions
+          label="Appearance & notes"
+          localStorageKey="oveAppearanceAndNotesOpen"
+        >
+          {/* per-feature colour picker, rendered by the host app if it
+              provides one. The value goes into the redux-form "color" field,
+              so it is saved on the annotation and written out as /color= */}
+          {typeof window !== "undefined" && window.oveFeatureColorField
+            ? window.oveFeatureColorField(React, {
+                change,
+                initialValues,
+                readOnly: this.props.readOnly,
+                annotationTypePlural
+              })
+            : null}
+          {renderTags || null}
+          <Notes readOnly={this.props.readOnly} notes={this.notes}></Notes>
+        </AdvancedOptions>
 
         <AdvancedOptions isOpenByDefault={advancedDefaultOpen}>
           {advancedOptions}
