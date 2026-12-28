@@ -148,6 +148,9 @@ const CustomContentEditable = generateField(function CustomContentEditable({
   );
 });
 
+// shorter than this, a selection is not offered as a primer's bases
+const MIN_SELECTION_BASES = 12;
+
 const RenderBases = props => {
   const {
     sequenceData,
@@ -179,17 +182,21 @@ const RenderBases = props => {
     start,
     end
   });
-  // with no selection, start and end are the same caret position: taking the
-  // "range" there yields a single base, which is not a primer
-  if (!bases && start !== end) {
+  // A selection becomes the primer's bases only when it is long enough to be
+  // one. With no selection, start and end are the same caret position, and
+  // the "range" there is a single base; anything shorter than a primer is
+  // better left for the user to paste or to take with Set From Selection.
+  if (!bases) {
     let bps = getSequenceWithinRange(
       normalizedSelection,
       sequenceData.sequence
     );
-    if (!forward) {
-      bps = getReverseComplementSequenceString(bps);
+    if (bps && bps.length >= MIN_SELECTION_BASES) {
+      if (!forward) {
+        bps = getReverseComplementSequenceString(bps);
+      }
+      defaultValue = bps;
     }
-    defaultValue = bps;
   }
   return (
     <div

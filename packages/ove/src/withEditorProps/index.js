@@ -484,12 +484,19 @@ export default compose(
                     .map(Number)
                 })
               : null;
+          // the host app can name a new annotation, so a primer arrives as
+          // the next free Primer# rather than blank
+          const defaultName =
+            typeof window !== "undefined" && window.oveDefaultAnnotationName
+              ? window.oveDefaultAnnotationName(key.toLowerCase(), sequenceData)
+              : null;
           showAddOrEditAnnotationDialog({
             type: key.toLowerCase(),
             annotation: {
               ...rangeToUse,
               forward: !(selectionLayer.forward === false),
-              ...(typeFromRange ? { type: typeFromRange } : {})
+              ...(typeFromRange ? { type: typeFromRange } : {}),
+              ...(defaultName ? { name: defaultName } : {})
             }
           });
         }
