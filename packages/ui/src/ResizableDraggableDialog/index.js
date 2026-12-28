@@ -58,6 +58,14 @@ export default class ResizableDraggableDialog extends React.Component {
       widthToUse = defaultDialogWidth;
     }
 
+    // keep a gutter at the top and bottom so a tall dialog never sits flush
+    // against the window edge, where its title row is easy to miss
+    const gutter = 24;
+    const heightToSet = Math.min(
+      Math.max(defaultDialogHeight, heightToUse),
+      Math.max(defaultDialogHeight, windowHeight - gutter * 2)
+    );
+
     this.setState({
       ...(doNotSetXOrWidth
         ? {}
@@ -65,8 +73,8 @@ export default class ResizableDraggableDialog extends React.Component {
             x: Math.round(Math.max((windowWidth - widthToUse) / 2, 0)),
             width: Math.min(widthToUse, windowWidth)
           }),
-      y: Math.round(Math.max((windowHeight - heightToUse) / 2, 0)),
-      height: Math.min(Math.max(defaultDialogHeight, heightToUse), windowHeight)
+      y: Math.round(Math.max((windowHeight - heightToSet) / 2, gutter)),
+      height: heightToSet
     });
   };
   onWindowResize = () => {
