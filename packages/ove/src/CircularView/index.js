@@ -270,25 +270,41 @@ export function CircularView(props) {
             isAnnotation: true,
             noTitle: true,
             noHover: true,
-            annotations: calculateTickMarkPositionsForGivenRange({
-              increaseOffset: true,
-              range: rangeToShow,
-              tickSpacing:
+            annotations: (() => {
+              const tickSpacing =
                 rangeToShowLength < 10
                   ? 2
                   : rangeToShowLength < 50
                     ? Math.ceil(rangeToShowLength / 25) * 5
-                    : Math.ceil(rangeToShowLength / 100) * 10,
-              sequenceLength,
-              isProtein
-            }).map(pos => {
-              return {
-                name: "Tick Mark",
-                tickPosition: pos,
-                start: pos,
-                end: pos
-              };
-            }),
+                    : Math.ceil(rangeToShowLength / 100) * 10;
+              const ticks = calculateTickMarkPositionsForGivenRange({
+                increaseOffset: true,
+                range: rangeToShow,
+                tickSpacing,
+                sequenceLength,
+                isProtein
+              });
+              // ove-sjojoa: on a circle the last tick comes back round to the
+              // first, so a sequence whose length is not a round multiple of
+              // the spacing prints e.g. 600 on top of 1. The origin wins —
+              // it is the one that tells you where the sequence starts.
+              const last = ticks[ticks.length - 1];
+              if (
+                ticks.length > 1 &&
+                ticks[0] === 0 &&
+                sequenceLength - last < tickSpacing / 2
+              ) {
+                ticks.pop();
+              }
+              return ticks.map(pos => {
+                return {
+                  name: "Tick Mark",
+                  tickPosition: pos,
+                  start: pos,
+                  end: pos
+                };
+              });
+            })(),
             annotationProps: {
               hideTicks: !annotationVisibility.axis,
               hideNumbers: !annotationVisibility.axisNumbers

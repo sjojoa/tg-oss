@@ -229,6 +229,36 @@ class AddOrEditAnnotationDialog extends React.Component {
         : { start, end },
       sequenceLength
     );
+    // ove-sjojoa: a primer reads bases-first — the oligo is the thing being
+    // entered, and its strand is a property of where those bases land. The
+    // other annotation types keep strand next to the name.
+    const isPrimerDialog = annotationTypePlural === "primers";
+    const strandField =
+      !isProtein &&
+      (annotationTypePlural === "features" && allowMultipleFeatureDirections ? (
+        <StrandField
+          name="arrowheadType"
+          label="Strand"
+          disabled={this.props.readOnly}
+          inlineLabel
+          inline
+          tooltipError
+        ></StrandField>
+      ) : (
+        <RadioGroupField
+          disabled={this.props.readOnly}
+          inlineLabel
+          inline
+          tooltipError
+          options={[
+            { label: "Positive", value: true },
+            { label: "Negative", value: false }
+          ]}
+          name="forward"
+          label="Strand"
+        />
+      ));
+
     return (
       <form
         onSubmit={handleSubmit(async data => {
@@ -327,6 +357,11 @@ class AddOrEditAnnotationDialog extends React.Component {
             {readOnly}
           </Callout>
         ) : null}
+        {isPrimerDialog ? (
+          <div className="ove-dialog-subtitle">
+            Enter primer details, then review the binding site.
+          </div>
+        ) : null}
         <InputField
           disabled={readOnly}
           inlineLabel
@@ -347,31 +382,7 @@ class AddOrEditAnnotationDialog extends React.Component {
           name="name"
           label="Name"
         />
-        {!isProtein &&
-          (annotationTypePlural === "features" &&
-          allowMultipleFeatureDirections ? (
-            <StrandField
-              name="arrowheadType"
-              label="Strand"
-              disabled={this.props.readOnly}
-              inlineLabel
-              inline
-              tooltipError
-            ></StrandField>
-          ) : (
-            <RadioGroupField
-              disabled={this.props.readOnly}
-              inlineLabel
-              inline
-              tooltipError
-              options={[
-                { label: "Positive", value: true },
-                { label: "Negative", value: false }
-              ]}
-              name="forward"
-              label="Strand"
-            />
-          ))}
+        {isPrimerDialog ? null : strandField}
 
         {RenderTypes && (
           <RenderTypes readOnly={this.props.readOnly} type={type}></RenderTypes>
@@ -447,6 +458,7 @@ class AddOrEditAnnotationDialog extends React.Component {
             }}
           ></RenderBases>
         ) : null}
+        {isPrimerDialog ? strandField : null}
         {getAdditionalEditAnnotationComps &&
           getAdditionalEditAnnotationComps(this.props)}
         {typeof window !== "undefined" && window.ovePrimerDialog
@@ -456,8 +468,13 @@ class AddOrEditAnnotationDialog extends React.Component {
             one collapsed group so the dialog opens on what the annotation IS
             — name, strand, position, bases — rather than its decoration.
             The group remembers whether it was left open. */}
+        {isPrimerDialog ? null : (
+          <div className="ove-optional-settings-label">Optional settings</div>
+        )}
         <AdvancedOptions
+          className="ove-optional-setting"
           label="Appearance & notes"
+          summary="Color, notes"
           localStorageKey="oveAppearanceAndNotesOpen"
         >
           {/* per-feature colour picker, rendered by the host app if it
@@ -475,7 +492,10 @@ class AddOrEditAnnotationDialog extends React.Component {
           <Notes readOnly={this.props.readOnly} notes={this.notes}></Notes>
         </AdvancedOptions>
 
-        <AdvancedOptions isOpenByDefault={advancedDefaultOpen}>
+        <AdvancedOptions
+          className="ove-optional-setting"
+          isOpenByDefault={advancedDefaultOpen}
+        >
           {advancedOptions}
         </AdvancedOptions>
         <div

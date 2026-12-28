@@ -6,6 +6,8 @@ export default function AdvancedOptions({
   content,
   label,
   style,
+  summary,
+  className,
   isOpenByDefault,
   localStorageKey
 }) {
@@ -23,7 +25,7 @@ export default function AdvancedOptions({
     return null;
   }
   return (
-    <div style={{ marginTop: 5, ...style }}>
+    <div className={className} style={{ marginTop: 5, ...style }}>
       <div
         onClick={() => {
           const newIsOpen = !isOpen;
@@ -45,6 +47,9 @@ export default function AdvancedOptions({
           style={{ marginRight: 5 }}
         />
         <strong>{label || "Advanced"}</strong>
+        {summary && (
+          <span className="tg-advanced-options-summary">{summary}</span>
+        )}
       </div>
       {isOpen && <div style={{ marginTop: 10 }}>{content || children}</div>}
     </div>
