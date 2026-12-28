@@ -61,9 +61,10 @@ export default class ResizableDraggableDialog extends React.Component {
     // keep a gutter at the top and bottom so a tall dialog never sits flush
     // against the window edge, where its title row is easy to miss
     const gutter = 24;
+    const roomiest = 700; // past this a dialog reads as a second window
     const heightToSet = Math.min(
       Math.max(defaultDialogHeight, heightToUse),
-      Math.max(defaultDialogHeight, windowHeight - gutter * 2)
+      Math.max(defaultDialogHeight, Math.min(windowHeight - gutter * 2, roomiest))
     );
 
     this.setState({
