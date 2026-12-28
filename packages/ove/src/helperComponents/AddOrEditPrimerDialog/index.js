@@ -148,7 +148,12 @@ const CustomContentEditable = generateField(function CustomContentEditable({
   );
 });
 
-// shorter than this, a selection is not offered as a primer's bases
+// Shorter than this, a selection is not offered as a primer's bases.
+//
+// Note this only decides the field's default. A host app that renders into
+// the dialog can write the bases before this field mounts -- ours does, from
+// its binding-site view -- and then `bases ?? defaultValue` never reaches
+// here. The host owns the threshold in that case.
 const MIN_SELECTION_BASES = 12;
 
 const RenderBases = props => {
