@@ -32,7 +32,8 @@ import {
 } from "@teselagen/range-utils";
 import {
   tidyUpAnnotation,
-  getFeatureToColorMap
+  getFeatureToColorMap,
+  getReverseComplementSequenceString
 } from "@teselagen/sequence-utils";
 import classNames from "classnames";
 import { store, view } from "@risingstack/react-easy-state";
@@ -233,6 +234,23 @@ class AddOrEditAnnotationDialog extends React.Component {
     // entered, and its strand is a property of where those bases land. The
     // other annotation types keep strand next to the name.
     const isPrimerDialog = annotationTypePlural === "primers";
+    // Flipping the radio by hand already reverse-complements the bases, but
+    // that is not something a dialog can say, so the action gets a button of
+    // its own beside the choice it belongs to.
+    const reverseComplementButton = (
+      <Button
+        minimal
+        small
+        icon="swap-horizontal"
+        disabled={this.props.readOnly || !bases}
+        title="Replace the bases with their reverse complement"
+        onClick={() =>
+          change("bases", getReverseComplementSequenceString(bases || ""))
+        }
+      >
+        Reverse complement
+      </Button>
+    );
     const strandField =
       !isProtein &&
       (annotationTypePlural === "features" && allowMultipleFeatureDirections ? (
@@ -459,7 +477,12 @@ class AddOrEditAnnotationDialog extends React.Component {
             }}
           ></RenderBases>
         ) : null}
-        {isPrimerDialog ? strandField : null}
+        {isPrimerDialog ? (
+          <div className="ove-strand-row">
+            {strandField}
+            {reverseComplementButton}
+          </div>
+        ) : null}
         {getAdditionalEditAnnotationComps &&
           getAdditionalEditAnnotationComps(this.props)}
         {typeof window !== "undefined" && window.ovePrimerDialog

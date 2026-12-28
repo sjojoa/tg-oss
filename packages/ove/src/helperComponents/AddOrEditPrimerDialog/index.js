@@ -1,16 +1,12 @@
 import React, { useEffect, useRef, useState, useMemo } from "react";
 import {
-  AdvancedOptions,
   CheckboxField,
   DropdownButton,
-  generateField,
-  RadioGroupField
+  generateField
 } from "@teselagen/ui";
 import {
   filterSequenceString,
-  getReverseComplementSequenceString,
-  calculatePercentGC,
-  calculateEndStability
+  getReverseComplementSequenceString
 } from "@teselagen/sequence-utils";
 
 import AddOrEditAnnotationDialog from "../AddOrEditAnnotationDialog";
@@ -40,6 +36,11 @@ const CustomContentEditable = generateField(function CustomContentEditable({
   const [hasTempError, setTempError] = useState(false);
   const inputRef = useRef(null);
   const [caretPosition, setCaretPosition] = useState({ start: 0, end: 0 });
+  // React rewrites this field's innerHTML on every change, which throws away
+  // the browser's own undo stack, so the field keeps one. Every value it is
+  // given is recorded, wherever it came from — typing, Set From Selection, a
+  // host panel writing the bases back — so undo steps through all of them.
+  const undoHistory = useRef({ stack: [], i: -1, skip: false });
 
   const emitChange = e => {
     const newVal = e.target.innerText;
@@ -65,6 +66,32 @@ const CustomContentEditable = generateField(function CustomContentEditable({
     CaretPositioning.restoreSelection(inputRef.current, caretPosition);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bases]);
+
+  useEffect(() => {
+    const h = undoHistory.current;
+    if (h.skip) {
+      h.skip = false;
+      return;
+    }
+    if (h.stack[h.i] === bases) return;
+    h.stack = h.stack.slice(0, h.i + 1);
+    h.stack.push(bases);
+    h.i = h.stack.length - 1;
+  }, [bases]);
+
+  const onKeyDown = e => {
+    if (!(e.metaKey || e.ctrlKey) || (e.key || "").toLowerCase() !== "z") return;
+    const h = undoHistory.current;
+    const next = e.shiftKey ? h.i + 1 : h.i - 1;
+    // swallow it either way: the editor behind the dialog has its own undo,
+    // and a keystroke meant for this field must not reach the sequence
+    e.preventDefault();
+    e.stopPropagation();
+    if (next < 0 || next >= h.stack.length) return;
+    h.i = next;
+    h.skip = true;
+    input.onChange(h.stack[next]);
+  };
 
   useEffect(() => {
     const el = inputRef.current;
@@ -131,6 +158,7 @@ const CustomContentEditable = generateField(function CustomContentEditable({
           hasTempError
         })}
         onInput={emitChange}
+        onKeyDown={onKeyDown}
         dangerouslySetInnerHTML={{ __html: html }} // innerHTML of the editable div
       />
       <span
@@ -306,47 +334,15 @@ const RenderBases = props => {
               </div>
             }
           />
-          <AdvancedOptions style={{ marginBottom: 10 }}>
-            <RadioGroupField
-              name="primerBindsOn"
-              inline
-              inlineLabel
-              disabled={readOnly}
-              label="Oligo Binds On"
-              tooltipError
-              options={[
-                { label: "5' End", value: "5prime" },
-                { label: "3' End", value: "3prime" }
-              ]}
-            ></RadioGroupField>
-          </AdvancedOptions>
-
-          {/* the hybridisation view above already reports a Tm; two of them,
-              computed differently, is worse than one */}
-          <TextInnerWrapper>
-            GC content: {bases && calculatePercentGC(bases).toFixed(1)}%
-          </TextInnerWrapper>
-          <TextInnerWrapper>
-            3' Stability: {bases && calculateEndStability(bases)} kcal/mol
-          </TextInnerWrapper>
+          {/* The binding panel below reports length, GC and Tm together, and
+              which end of the oligo binds is read off the site it finds, so
+              none of that needs a second home up here. The primerBindsOn
+              value itself is untouched: it is still carried on the form. */}
         </div>
       )}
     </div>
   );
 };
-
-const TextInnerWrapper = p => (
-  <div
-    className="bp3-text-muted bp3-text-small"
-    style={{
-      marginBottom: 15,
-      marginTop: -5,
-      fontStyle: "italic"
-    }}
-  >
-    {p.children}
-  </div>
-);
 
 export default AddOrEditAnnotationDialog({
   formName: "AddOrEditPrimerDialog",
