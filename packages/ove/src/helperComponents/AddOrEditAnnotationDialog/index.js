@@ -392,6 +392,7 @@ class AddOrEditAnnotationDialog extends React.Component {
         {!renderLocations || !locations || locations.length < 2 ? (
           <React.Fragment>
             <div
+              className="ove-drag-hint"
               style={{ marginBottom: 10, fontSize: 12, fontStyle: "italic" }}
             >
               You can also click or drag in the editor to change the selection{" "}
