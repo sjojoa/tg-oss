@@ -23,7 +23,11 @@ export function getInternalLabel({
           (revTransform || "") + (angleAdjust ? ` rotate(${angleAdjust})` : "")
         }
         fill={
-          isPart ? "#ac68cc" : Color(colorToUse).isDark() ? "white" : "black"
+          isPart
+            ? colorToUse
+            : Color(colorToUse).isDark()
+              ? "white"
+              : "black"
         }
         dy={-3}
       >

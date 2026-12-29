@@ -1,5 +1,5 @@
 import React from "react";
-import { startsWith } from "lodash-es";
+import { partColor } from "../utils/partColor";
 import drawDirectedPiePiece from "./drawDirectedPiePiece";
 
 export default function Part({
@@ -9,6 +9,7 @@ export default function Part({
   totalAngle,
   color,
   overlapsSelf,
+  type,
   className
 }) {
   const path = drawDirectedPiePiece({
@@ -19,9 +20,7 @@ export default function Part({
     arrowheadLength,
     tailThickness: 1 //feature specific
   });
-  const colorToUse = startsWith(color, "override_")
-    ? color.replace("override_", "")
-    : "#ac68cc";
+  const colorToUse = partColor(color, type);
   return (
     <path
       className={className}
