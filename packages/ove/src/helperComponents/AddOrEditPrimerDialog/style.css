@@ -25,6 +25,11 @@
   fill: red;
   text-decoration: underline;
 }
+/* ove-sjojoa: a 5' tail does not pair and is not meant to. Reddening it
+   says the primer is wrong when it is doing its job. */
+.tg-tail-seq {
+  color: #a66321;
+}
 .tg-ambiguous-match-seq {
   color: blue;
   fill: blue;
