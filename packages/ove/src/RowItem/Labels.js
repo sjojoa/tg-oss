@@ -1,4 +1,5 @@
 import React from "react";
+import { partColor } from "../utils/partColor";
 import { onlyUpdateForKeys } from "recompose";
 import withHover from "../helperComponents/withHover";
 import getXStartAndWidthOfRowAnnotation from "./getXStartAndWidthOfRowAnnotation";
@@ -289,7 +290,7 @@ const DrawLabel = withHover(
               whiteSpace: "nowrap",
               color:
                 annotation.annotationTypePlural === "parts"
-                  ? "#ac68cc"
+                  ? partColor(annotation.color, annotation.type)
                   : annotation.labelColor,
               zIndex: 10
             }}

@@ -117,20 +117,54 @@ const CustomContentEditable = generateField(function CustomContentEditable({
     primerBindsOn,
     sequenceLength
   });
-  let html = flatMap(
-    allBasesWithMetaData,
-    ({ b, isMatch, isAmbiguousMatch }) => {
-      if (b === "&") return [];
-      return `<span class="${
-        isMatch
-          ? ""
-          : isAmbiguousMatch
-            ? "tg-ambiguous-match-seq"
-            : "tg-no-match-seq"
-      }">${b}</span>`;
-    }
-  );
-  html = html.join("");
+  // ove-sjojoa: the host app knows where this oligo actually hybridises --
+  // bulges, 5' tails and unpaired 3' tips included -- while the compare
+  // above is positional and has no idea. One base out of register and it
+  // reddens everything after it, so the field contradicts the binding
+  // report sitting right below it. Where the host has an opinion, take it.
+  const hostStates =
+    typeof window !== "undefined" && window.ovePrimerBaseStates
+      ? window.ovePrimerBaseStates({
+          bases: basesToUse,
+          sequence: sequenceData.sequence,
+          isCircular: !!sequenceData.circular,
+          start: start - 1,
+          end: end - 1,
+          forward,
+          primerBindsOn
+        })
+      : null;
+  const classForState = {
+    match: "",
+    tail: "tg-tail-seq",
+    mismatch: "tg-no-match-seq",
+    insertion: "tg-no-match-seq",
+    overhang3: "tg-no-match-seq"
+  };
+  let html;
+  if (hostStates && hostStates.length === basesToUse.length) {
+    html = basesToUse
+      .split("")
+      .map(
+        (b, i) =>
+          `<span class="${classForState[hostStates[i]] || ""}">${b}</span>`
+      )
+      .join("");
+  } else {
+    html = flatMap(
+      allBasesWithMetaData,
+      ({ b, isMatch, isAmbiguousMatch }) => {
+        if (b === "&") return [];
+        return `<span class="${
+          isMatch
+            ? ""
+            : isAmbiguousMatch
+              ? "tg-ambiguous-match-seq"
+              : "tg-no-match-seq"
+        }">${b}</span>`;
+      }
+    ).join("");
+  }
 
   return (
     <div

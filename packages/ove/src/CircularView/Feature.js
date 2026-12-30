@@ -1,4 +1,4 @@
-import { startsWith } from "lodash-es";
+import { partColor } from "../utils/partColor";
 import React from "react";
 
 import drawDirectedPiePiece from "./drawDirectedPiePiece";
@@ -15,6 +15,7 @@ export default function Feature(props) {
     className,
     ellipsizedName,
     annotationType,
+    type,
     arrowheadType,
     overlapsSelf,
     rotationRadians,
@@ -25,9 +26,7 @@ export default function Feature(props) {
   const isPart = annotationType === "part";
   let colorToUse = color;
   if (isPart) {
-    colorToUse = startsWith(color, "override_")
-      ? color.replace("override_", "")
-      : "#ac68cc";
+    colorToUse = partColor(color, type);
   }
   const labelNeedsFlip = shouldFlipText(centerAngle + rotationRadians);
   if (containsLocations) {

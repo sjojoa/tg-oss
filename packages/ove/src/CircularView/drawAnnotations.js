@@ -1,4 +1,5 @@
 import React from "react";
+import { partColor } from "../utils/partColor";
 import IntervalTree from "node-interval-tree";
 import { sortBy, noop } from "lodash-es";
 import { getRangeLength } from "@teselagen/range-utils";
@@ -259,7 +260,9 @@ function drawAnnotations(props) {
           fontStyle: fontStyle || "normal",
           color:
             annotation.labelColor ||
-            (annotationType === "part" ? "#ac68cc" : "black"),
+            (annotationType === "part"
+              ? partColor(annotation.color, annotation.type)
+              : "black"),
           onContextMenu,
           ...labelOptions
         };

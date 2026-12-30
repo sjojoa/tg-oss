@@ -7,13 +7,13 @@ import {
   map,
   camelCase,
   startCase,
-  startsWith,
   flatMap,
   assign,
   noop
 } from "lodash-es";
 import { getComplementSequenceString } from "@teselagen/sequence-utils";
 import React, { useMemo } from "react";
+import { partColor } from "../utils/partColor";
 import pluralize from "pluralize";
 import SelectionLayer from "./SelectionLayer";
 import Sequence from "./Sequence";
@@ -378,9 +378,7 @@ export default function RowItem(props) {
     getExtraInnerCompProps: function (annotationRange) {
       const { annotation } = annotationRange;
       const { color } = annotation;
-      const colorToUse = startsWith(color, "override_")
-        ? color.replace("override_", "")
-        : "#ac68cc";
+      const colorToUse = partColor(color, annotation.type);
 
       let extraProps = {};
       if (typeof extraAnnotationProps["part"] === "function") {
