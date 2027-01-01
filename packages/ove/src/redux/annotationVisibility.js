@@ -29,7 +29,8 @@ export const visibilityDefaultValues = {
   sequence: true,
   reverseSequence: true,
   fivePrimeThreePrimeHints: true,
-  axisNumbers: true
+  axisNumbers: true,
+  aminoAcidThreeLetterCode: false
 };
 
 // ------------------------------------

@@ -19,7 +19,8 @@ export const translationsSubmenu = [
     cmd: "toggleOrfTranslations",
     shouldDismissPopover: false
   },
-  { cmd: "toggleAminoAcidNumbers_dna", shouldDismissPopover: false }
+  { cmd: "toggleAminoAcidNumbers_dna", shouldDismissPopover: false },
+  { cmd: "toggleAminoAcidThreeLetterCode", shouldDismissPopover: false }
 ];
 export const orfsSubmenu = [
   {

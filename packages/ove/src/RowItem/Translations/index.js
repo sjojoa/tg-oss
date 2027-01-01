@@ -7,6 +7,7 @@ function getExtraInnerCompProps(
   annotationRange,
   {
     showAminoAcidNumbers,
+    showAminoAcidThreeLetterCode,
     showAminoAcidUnitAsCodon,
     getGaps,
     isProtein,
@@ -21,6 +22,7 @@ function getExtraInnerCompProps(
 
   return {
     showAminoAcidNumbers,
+    showAminoAcidThreeLetterCode,
     showAminoAcidUnitAsCodon,
     getGaps,
     height: anotationHeightNoSpace,

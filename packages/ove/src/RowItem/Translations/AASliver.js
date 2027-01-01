@@ -18,7 +18,8 @@ function AASliver(props) {
     title,
     color,
     showAminoAcidNumbers,
-    letter
+    letter,
+    label
   } = props;
 
   if (letter === "-") {
@@ -161,7 +162,7 @@ function AASliver(props) {
           y="4"
           style={{ textAnchor: "middle" }}
         >
-          {letter}
+          {label || letter}
         </text>
       )}
 

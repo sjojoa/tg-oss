@@ -1160,6 +1160,14 @@ const annotationToggleCommandDefs = {};
     }
   },
   { type: "aminoAcidNumbers" },
+  {
+    type: "aminoAcidThreeLetterCode",
+    text: "3-Letter Amino Acid Code",
+    noCount: true,
+    isDisabled: props =>
+      !props.annotationVisibility.translations &&
+      "Translations must be visible to label their amino acids"
+  },
   "axisNumbers",
   {
     type: "sequence",
