@@ -167,6 +167,7 @@ export default function RowItem(props) {
     axisNumbers: showAxisNumbers,
     // yellowAxis: showYellowAxis,
     aminoAcidNumbers: showAminoAcidNumbers,
+    aminoAcidThreeLetterCode: showAminoAcidThreeLetterCode,
     dnaColors: showDnaColors,
     serineThreonine: showSerineThreonine,
     hydrophobicity: showHydrophobicity,
@@ -370,6 +371,7 @@ export default function RowItem(props) {
   const translationCommonProps = {
     CompOverride: Translations,
     showAminoAcidNumbers: showAminoAcidNumbers,
+    showAminoAcidThreeLetterCode: showAminoAcidThreeLetterCode,
     showAminoAcidUnitAsCodon: showAminoAcidUnitAsCodon,
     sequenceLength,
     aminoAcidNumbersHeight

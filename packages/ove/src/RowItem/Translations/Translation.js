@@ -26,6 +26,7 @@ class Translation extends React.Component {
       annotationRange,
       height,
       showAminoAcidNumbers,
+      showAminoAcidThreeLetterCode,
       showAminoAcidUnitAsCodon,
       charWidth,
       aminoAcidNumbersHeight,
@@ -196,6 +197,11 @@ Part of ${annotation.translationType} Translation from BPs ${
               relativeAAPositionInTranslation + gapsInsideFeatureStartToBp
             }
             letter={aminoAcid.value}
+            label={
+              showAminoAcidThreeLetterCode && alphVal
+                ? alphVal.threeLettersName
+                : undefined
+            }
             color={color}
             positionInCodon={aminoAcidSliver.positionInCodon}
           />
